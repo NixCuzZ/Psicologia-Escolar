@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado - Psicologia Escolar</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #2980b9; /* Azul Educação */
+            --secondary: #d35400; /* Laranja (Humanas/Atenção) */
+            --accent: #e67e22;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --correct: #27ae60;
+            --incorrect: #c0392b;
+            --warning: #f39c12;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(90deg, var(--primary), #2c3e50);
+            padding: 25px 30px;
+            text-align: center;
+            color: white;
+        }
+        
+        header h1 {
+            font-size: 2.0rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .info-bar {
+            display: flex;
+            justify-content: space-around;
+            background: var(--dark);
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+        }
+        
+        .progress-container {
+            padding: 20px 30px;
+            background: var(--light);
+            border-bottom: 2px solid #ddd;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .question-container {
+            padding: 30px;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light);
+        }
+        
+        .question-number {
+            background: var(--primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .question-type {
+            background: var(--secondary);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .question-text {
+            font-size: 1.15rem;
+            margin-bottom: 25px;
+            font-weight: 500;
+            line-height: 1.8;
+            color: #2c3e50;
+        }
+
+        /* Estilo para caixas de texto dentro da pergunta (ex: colunas) */
+        .text-box {
+            background: #f4f6f7;
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-size: 0.95em;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .option {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: flex-start;
+            position: relative;
+        }
+        
+        .option:hover:not(.disabled) {
+            border-color: var(--secondary);
+            background: rgba(211, 84, 0, 0.05);
+        }
+
+        /* Feedback Visual */
+        .option.correct {
+            background-color: rgba(39, 174, 96, 0.2);
+            border-color: var(--correct);
+            color: #0e6655;
+        }
+
+        .option.incorrect {
+            background-color: rgba(192, 57, 43, 0.2);
+            border-color: var(--incorrect);
+            color: #922b21;
+        }
+
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        
+        .option-letter {
+            background: var(--dark);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            flex-shrink: 0;
+            font-weight: bold;
+        }
+
+        .option.correct .option-letter { background: var(--correct); }
+        .option.incorrect .option-letter { background: var(--incorrect); }
+        
+        .explanation-box {
+            display: none;
+            background-color: #eafaf1;
+            border-left: 5px solid var(--correct);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .buttons-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: auto;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            color: white;
+        }
+        
+        .btn-next {
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+        }
+
+        .btn-restart {
+            background: var(--dark);
+            display: inline-flex;
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .result-container {
+            padding: 30px;
+            text-align: center;
+            display: none;
+        }
+        
+        .result-header {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        
+        .score {
+            font-size: 4rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .container { border-radius: 15px; }
+            header h1 { font-size: 1.5rem; }
+            .question-container { padding: 20px; }
+            .question-text { font-size: 1rem; }
+            .btn { width: 100%; justify-content: center; }
+            .score { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-graduation-cap"></i> Psicologia Escolar & Educacional</h1>
+            <p>História, Psicopedagogia, Inclusão e Crítica ao Fracasso Escolar.</p>
+        </header>
+        
+        <div class="info-bar">
+            <div><i class="fas fa-book-reader"></i> Padrão ENADE</div>
+            <div><i class="fas fa-list-check"></i> 30 Questões</div>
+        </div>
+        
+        <div class="progress-container">
+            <div>Progresso: <span id="progress-text">0%</span></div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+        
+        <div class="question-container" id="question-container">
+            </div>
+        
+        <div class="result-container" id="result-container">
+            <h2 class="result-header">Resultado Final</h2>
+            <div class="score" id="final-score">0%</div>
+            <p id="result-message">Parabéns por completar o simulado!</p>
+            
+            <button class="btn btn-restart" id="restart-btn" onclick="initQuiz()">
+                <i class="fas fa-redo"></i> Refazer Simulado
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // BANCO DE QUESTÕES COMPLETO (30 QUESTÕES)
+        const questions = [
+            {
+                question: "<strong>QUESTÃO 01</strong><br>A história da Psicologia Escolar no Brasil e no mundo passou por transformações profundas. Inicialmente, a atuação era marcada por um modelo médico e psicométrico. Posteriormente, a partir da década de 1980, emergiu uma perspectiva crítica. Considerando essa evolução histórica, avalie as afirmações a seguir:<br><br>I. O paradigma tradicional focava na adaptação do aluno à escola, utilizando testes para medir aptidões e identificar a 'criança-problema', desconsiderando fatores sociais.<br>II. A Teoria da Carência Cultural, popular nos anos 1970, defendia que o fracasso escolar era fruto da pobreza cultural das famílias, isentando a escola de rever suas metodologias.<br>III. A Psicologia Escolar Crítica propõe que o psicólogo atue clinicamente dentro da escola para curar os transtornos mentais que impedem o aprendizado, garantindo a adaptação do aluno.<br><br>É correto o que se afirma em:",
+                options: ["I, apenas.", "II, apenas.", "I e II, apenas.", "II e III, apenas.", "I, II e III."],
+                answer: 2, // C
+                explanation: "A afirmação I descreve corretamente o paradigma tradicional (psicométrico). A afirmação II descreve corretamente a Teoria da Carência Cultural. A III está incorreta porque a Psicologia Escolar Crítica refuta a atuação clínica dentro da escola; o foco deve ser institucional e preventivo."
+            },
+            {
+                question: "<strong>QUESTÃO 02</strong><br>Maria Helena Patto, em sua obra clássica 'A Produção do Fracasso Escolar' (1990), revolucionou a compreensão sobre as dificuldades de aprendizagem no Brasil. Com base nos achados dessa pesquisa e na crítica à psicologização, analise as asserções a seguir e a relação proposta entre elas.<br><br>I. O fracasso escolar (repetência, evasão) deve ser compreendido como uma produção institucional e social, e não como uma deficiência individual do aluno ou de sua família.<br><strong>PORQUE</strong><br>II. A escola reproduz mecanismos de exclusão através de práticas avaliativas injustas, burocracia e preconceitos, operando muitas vezes uma violência simbólica que leva a família a internalizar a culpa pelo insucesso.<br><br>A respeito dessas asserções, assinale a opção correta.",
+                options: ["As asserções I e II são proposições verdadeiras, e a II é uma justificativa correta da I.", "As asserções I e II são proposições verdadeiras, mas a II não é uma justificativa correta da I.", "A asserção I é uma proposição verdadeira, e a II é uma proposição falsa.", "A asserção I é uma proposição falsa, e a II é uma proposição verdadeira.", "As asserções I e II são proposições falsas."],
+                answer: 0, // A
+                explanation: "Ambas são verdadeiras e conectadas. O trabalho de Patto demonstra que o fracasso é produzido (I) através de mecanismos escolares de exclusão e violência simbólica (II)."
+            },
+            {
+                question: "<strong>QUESTÃO 03</strong><br>O fenómeno da 'Queixa Escolar' é recorrente no quotidiano das instituições de ensino. Tradicionalmente, ela é encaminhada aos psicólogos com uma expectativa específica. Sobre a desconstrução dessa queixa na perspetiva crítica, assinale a alternativa correta.",
+                options: ["A queixa escolar revela, invariavelmente, um transtorno neurológico no aluno que precisa ser diagnosticado para medicar o comportamento desviante.", "O papel do psicólogo é aceitar a queixa tal como formulada pela escola e iniciar imediatamente a psicoterapia do aluno para ajustá-lo à sala de aula.", "A queixa escolar frequentemente mascara conflitos sociais e pedagógicos, transformando desigualdades estruturais em problemas individuais do aluno ('ele não aprende', 'ele é agitado').", "A solução para a queixa escolar reside na aplicação de testes de QI para separar os alunos aptos dos inaptos, encaminhando os últimos para a educação especial.", "A queixa escolar é um instrumento neutro e objetivo que descreve fielmente a realidade do aluno, sem interferência das representações do professor."],
+                answer: 2, // C
+                explanation: "A queixa escolar geralmente foca no indivíduo. A visão crítica descontrói isso, mostrando que muitas vezes a queixa encobre falhas pedagógicas, preconceitos ou questões sociais."
+            },
+            {
+                question: "<strong>QUESTÃO 04</strong><br>Associe os conceitos históricos e teóricos listados na Coluna A com suas respetivas definições ou características na Coluna B.<br><br><div class='text-box'><strong>Coluna A</strong><br>1. Psicologização<br>2. Higienismo<br>3. Modelo Médico da Deficiência<br>4. Visão Crítica (Anos 80)<br><br><strong>Coluna B</strong><br>( ) Movimento que inseriu a medicina na escola para prevenir doenças e moldar comportamentos, influenciando a 'higiene mental'.<br>( ) Redução de problemas sociais e pedagógicos a questões psíquicas individuais, legitimando a exclusão.<br>( ) Compreensão de que o desempenho e a subjetividade são produzidos socialmente, focando na análise institucional e não apenas no aluno.<br>( ) Foco na normalização do corpo e na visão da deficiência como uma tragédia pessoal a ser curada ou reabilitada.</div><br>A sequência correta é:",
+                options: ["2, 1, 4, 3.", "1, 2, 4, 3.", "3, 1, 4, 2.", "2, 1, 3, 4.", "4, 2, 1, 3."],
+                answer: 0, // A
+                explanation: "Higienismo (2) foca na higiene mental; Psicologização (1) reduz o social ao psíquico; Visão Crítica (4) foca na produção social; Modelo Médico (3) foca na cura/normalização."
+            },
+            {
+                question: "<strong>QUESTÃO 05</strong><br>Sobre a 'Teoria da Carência Cultural', amplamente difundida na década de 1970 e criticada posteriormente, marque V para Verdadeiro e F para Falso.<br><br>( ) Defendia que crianças de classes populares fracassavam na escola devido à pobreza cultural e linguística de seu ambiente familiar.<br>( ) Foi uma teoria criada por Maria Helena Patto para explicar como a escola produz o sucesso escolar.<br>( ) Serviu para isentar a escola de responsabilidade sobre o fracasso, culpabilizando a vítima (o aluno e sua família).<br>( ) Propunha que a cultura popular era tão rica quanto a erudita, devendo ser valorizada no currículo.<br><br>A sequência correta é:",
+                options: ["V, V, F, F.", "F, F, V, V.", "V, F, V, F.", "F, V, F, V.", "V, F, F, V."],
+                answer: 2, // C
+                explanation: "V: Culpava a pobreza. F: Patto criticou, não criou. V: Isentava a escola. F: A teoria desvalorizava a cultura popular, considerando-a 'carente'."
+            },
+            {
+                question: "<strong>QUESTÃO 06</strong><br>A Psicopedagogia situa-se na fronteira entre a Psicologia e a Pedagogia. A atuação psicopedagógica preventiva pode ser dividida em três níveis. Analise as situações abaixo e classifique-as.<br><br>1. O psicopedagogo atua junto à coordenação para rever a metodologia de ensino do 1º ano.<br>2. O psicopedagogo realiza um diagnóstico institucional e elabora um plano de intervenção para tratar problemas de aprendizagem já instalados em um grupo.<br>3. O psicopedagogo atende clinicamente uma criança com dislexia já diagnosticada.<br><br>Essas ações correspondem, respetivamente, a:",
+                options: ["1º Nível, 3º Nível, 2º Nível.", "2º Nível, 1º Nível, 3º Nível.", "3º Nível, 2º Nível, 1º Nível.", "1º Nível, 2º Nível, 3º Nível.", "1º Nível, 1º Nível, 2º Nível."],
+                answer: 3, // D
+                explanation: "1º Nível: Prevenção metodológica/geral. 2º Nível: Problemas instalados/institucional. 3º Nível: Clínico/Individual."
+            },
+            {
+                question: "<strong>QUESTÃO 07</strong><br>Existe uma tensão histórica e identitária entre a Psicopedagogia e a Psicologia Escolar. Sobre essa relação e a identidade profissional, é correto afirmar:",
+                options: ["A Psicopedagogia é uma subárea da medicina, focada exclusivamente na prescrição de fármacos para problemas de aprendizagem.", "A Psicopedagogia não possui objeto de estudo próprio, sendo apenas uma aplicação prática da Psicologia Clínica dentro da sala de aula.", "A harmonização entre as áreas propõe a interdisciplinaridade, onde a Psicologia e a Psicopedagogia colaboram sem hierarquia, reconhecendo a complexidade do aprender.", "O Conselho Federal de Psicologia proíbe a existência da Psicopedagogia, considerando-a uma prática ilegal em qualquer contexto.", "O psicopedagogo deve substituir o professor em sala de aula sempre que houver um aluno com dificuldade, assumindo a regência da turma."],
+                answer: 2, // C
+                explanation: "O foco atual é superar a disputa de mercado e focar na interdisciplinaridade, reconhecendo que ambas contribuem para entender o aprender sem hierarquia."
+            },
+            {
+                question: "<strong>QUESTÃO 08</strong><br>'O psicopedagogo trabalha com uma conceção de aprendizagem segundo a qual participa desse processo um equipamento biológico com disposições afetivas e intelectuais que interferem na forma de relação do sujeito com o meio.' Com base nessa definição, o não-aprender deve ser visto como:",
+                options: ["Um sinal de preguiça ou falta de vontade do aluno.", "Um processo complexo que envolve fatores orgânicos, afetivos, cognitivos e socioculturais.", "Exclusivamente uma falha genética irreversível.", "Resultado único e direto da má formação do professor.", "Uma escolha consciente do aluno para afrontar a autoridade escolar."],
+                answer: 1, // B
+                explanation: "O não-aprender é multideterminado. Nunca é apenas biológico, apenas social ou apenas pedagógico, mas uma interação desses fatores."
+            },
+            {
+                question: "<strong>QUESTÃO 09</strong><br>César Coll discute a relação entre desenvolvimento, aprendizagem, cultura e educação. Analise as asserções a seguir.<br><br>I. A visão integradora proposta por Coll sugere que o desenvolvimento pessoal é inseparável do contexto cultural e da aquisição de saberes específicos.<br><strong>PORQUE</strong><br>II. Embora existam dinâmicas internas de desenvolvimento (como postulou Piaget), a orientação desse desenvolvimento depende da mediação da educação escolar e do acesso à experiência culturalmente organizada (perspetiva Vygotskiana).<br><br>A respeito dessas asserções, assinale a opção correta.",
+                options: ["As asserções I e II são verdadeiras, e a II justifica a I.", "As asserções I e II são verdadeiras, mas a II não justifica a I.", "A asserção I é verdadeira, e a II é falsa.", "A asserção I é falsa, e a II é verdadeira.", "As asserções I e II são falsas."],
+                answer: 0, // A
+                explanation: "Coll integra Piaget (dinâmicas internas) e Vygotsky (contexto cultural). O desenvolvimento é inseparável da cultura porque sua orientação depende da mediação escolar."
+            },
+            {
+                question: "<strong>QUESTÃO 10</strong><br>Sobre as teorias de aprendizagem mencionadas no texto (Construtivismo e Socioconstrutivismo), diferencie as perspetivas:",
+                options: ["O Construtivismo Cognitivo foca na construção intrapsíquica (individual/interna), enquanto o Socioconstrutivismo vê o grupo social/sala de aula como o sujeito da construção do conhecimento.", "O Construtivismo nega a atividade mental do aluno, focando na transmissão bancária do saber.", "O Socioconstrutivismo defende que o aprendizado é um processo solitário e isolado do contexto cultural.", "Ambas as teorias defendem que o conhecimento já nasce pronto na carga genética do indivíduo (inatismo).", "A Cognição Situada afirma que a mente está isolada do ambiente e que o contexto não influencia o raciocínio."],
+                answer: 0, // A
+                explanation: "Construtivismo foca em como o indivíduo processa/constrói internamente. Socioconstrutivismo foca na interação social e mediação como motor da construção."
+            },
+            {
+                question: "<strong>QUESTÃO 11</strong><br>'A mente não está apenas 'na cabeça' do indivíduo, mas emerge da interação com o ambiente.' Esse conceito refere-se à:",
+                options: ["Teoria da Carência Cultural.", "Psicometria Clássica.", "Cognição Situada e Distribuída.", "Behaviorismo Radical.", "Psicanálise Ortodoxa."],
+                answer: 2, // C
+                explanation: "Cognição Situada e Distribuída postula que a inteligência está distribuída nas ferramentas, nas pessoas e no contexto, não apenas no cérebro."
+            },
+            {
+                question: "<strong>QUESTÃO 12</strong><br>A transição do Modelo Médico para o Modelo Social da deficiência é fundamental para a educação inclusiva. Assinale a alternativa que melhor representa o Modelo Social.",
+                options: ["O problema está no corpo da criança, que precisa ser normalizado através de terapias intensivas para se adaptar à escola.", "A deficiência é uma tragédia pessoal e a escola deve oferecer um ambiente separado para não prejudicar os 'normais'.", "A deficiência não está apenas no corpo, mas nas barreiras ambientais e atitudinais da sociedade que incapacitam a pessoa ao não garantir acessibilidade.", "O foco da intervenção deve ser o diagnóstico clínico preciso (CID/DSM) para rotular o aluno e dispensá-lo das atividades académicas.", "A inclusão escolar depende exclusivamente da cura da deficiência do aluno."],
+                answer: 2, // C
+                explanation: "O Modelo Social desloca o problema do impedimento biológico para a sociedade que cria barreiras e incapacita a pessoa ao não oferecer acessibilidade."
+            },
+            {
+                question: "<strong>QUESTÃO 13</strong><br>No contexto escolar, é comum a confusão entre dificuldades de aprendizagem e transtornos do neurodesenvolvimento. Com base no DSM-V, associe o transtorno à sua descrição correta.<br><br><div class='text-box'>1. Deficiência Intelectual<br>2. TEA (Transtorno do Espectro Autista)<br>3. TDAH<br>4. Transtorno Específico de Aprendizagem<br><br>( ) Défices na comunicação/interação social e padrões restritos/repetitivos de comportamento.<br>( ) Níveis prejudiciais de desatenção, desorganização e/ou hiperatividade-impulsividade.<br>( ) Dificuldades persistentes em habilidades académicas básicas (leitura, escrita, matemática), como a dislexia.<br>( ) Défices em capacidades mentais genéricas (raciocínio, planeamento) e no funcionamento adaptativo.</div><br>A sequência correta é:",
+                options: ["2, 3, 4, 1.", "1, 2, 3, 4.", "4, 3, 2, 1.", "2, 1, 4, 3.", "3, 2, 1, 4."],
+                answer: 0, // A
+                explanation: "TEA (2) afeta comunicação/interação. TDAH (3) afeta atenção/hiperatividade. Transtorno de Aprendizagem (4) afeta habilidades acadêmicas. Deficiência Intelectual (1) afeta capacidades mentais genéricas."
+            },
+            {
+                question: "<strong>QUESTÃO 14</strong><br>Um psicólogo escolar recebe um laudo de um aluno com TDAH. Segundo uma atuação crítica e inclusiva, qual deve ser a postura desse profissional?",
+                options: ["Encaminhar o aluno para uma escola especial, pois ele não tem condições de acompanhar o ensino regular.", "Isentar o aluno de todas as avaliações e tarefas, pois o laudo comprova sua incapacidade.", "Focar apenas no que o aluno não consegue fazer, solicitando à família que aumente a medicação.", "Analisar as barreiras escolares, combater preconceitos e orientar a equipa pedagógica sobre estratégias que potencializem a aprendizagem do aluno (compensação social), não focando apenas na falta.", "Realizar psicoterapia individual com o aluno durante o horário de aula para tratar a hiperatividade."],
+                answer: 3, // D
+                explanation: "A atuação crítica não foca na falta, mas na potencialidade e na adaptação do meio (escola) para que o aluno aprenda."
+            },
+            {
+                question: "<strong>QUESTÃO 15</strong><br>A Lei 13.935/2019 garante a presença de psicólogos e assistentes sociais na rede pública de educação básica. De acordo com a Resolução CFP 013/2007 e as práticas críticas atuais, qual NÃO é uma atribuição do psicólogo escolar?",
+                options: ["Participar da elaboração e revisão do Projeto Político-Pedagógico (PPP).", "Realizar psicodiagnóstico clínico e psicoterapia individual de longo prazo com alunos dentro da escola.", "Atuar na formação continuada de professores, oferecendo subsídios sobre desenvolvimento e aprendizagem.", "Realizar diagnóstico institucional para compreender as relações de poder e o clima organizacional.", "Mediar conflitos e colaborar na orientação de pais e responsáveis."],
+                answer: 1, // B
+                explanation: "O psicólogo escolar NÃO faz clínica (terapia) na escola. O foco é coletivo, institucional e pedagógico. Casos clínicos devem ser encaminhados à rede de saúde."
+            },
+            {
+                question: "<strong>QUESTÃO 16</strong><br>Sobre a participação do psicólogo na construção do Projeto Político-Pedagógico (PPP), avalie:<br><br>I. O psicólogo deve impor sua visão técnica sobre o comportamento humano, determinando as regras de conduta da escola sem consultar os professores.<br>II. O psicólogo deve contribuir destacando a dimensão subjetiva e psicológica da realidade escolar, ajudando a equipa a refletir sobre os valores e metas da instituição.<br>III. O PPP é um documento meramente burocrático, não necessitando da intervenção do psicólogo.<br><br>É correto o que se afirma em:",
+                options: ["I, apenas.", "II, apenas.", "III, apenas.", "I e II, apenas.", "I, II e III."],
+                answer: 1, // B
+                explanation: "O PPP é a identidade da escola. O psicólogo contribui trazendo a visão sobre subjetividade e relações (II), mas sempre de forma colaborativa, nunca impositiva (I)."
+            },
+            {
+                question: "<strong>QUESTÃO 17</strong><br>A 'Psicologia dos Conteúdos Escolares', citada como tendência atual, diferencia-se da psicologia educacional tradicional pois:",
+                options: ["Aplica princípios gerais de aprendizagem (como o reforço) para todas as matérias indistintamente.", "Foca em como o aluno aprende conteúdos específicos (como a estrutura da matemática ou da leitura) e como o ensino pode mediar esse processo específico.", "Defende que o conteúdo não importa, apenas o desenvolvimento emocional do aluno.", "Propõe que a psicologia substitua a didática na formação de professores.", "É uma abordagem que utiliza apenas testes projetivos para avaliar o aprendizado de Geografia."],
+                answer: 1, // B
+                explanation: "A tendência atual é entender a psicologia específica de cada conteúdo. Aprender a ler é um processo cognitivo diferente de aprender a somar."
+            },
+            {
+                question: "<strong>QUESTÃO 18</strong><br>Ao realizar a formação de professores, o psicólogo escolar deve evitar:",
+                options: ["Fortalecer o papel do professor como agente principal do processo de ensino.", "Oferecer espaços de escuta e reflexão sobre a prática docente.", "Discutir o desenvolvimento humano sem culpabilizar o docente pelas falhas do sistema.", "Adotar uma postura de 'especialista do saber' que dita aos professores como devem dar suas aulas, desconsiderando o saber pedagógico.", "Abordar temas como inclusão e preconceito no ambiente escolar."],
+                answer: 3, // D
+                explanation: "A relação deve ser horizontal. O psicólogo não sabe mais de sala de aula do que o professor; ele tem um saber diferente que complementa, não que manda."
+            },
+            {
+                question: "<strong>QUESTÃO 19</strong><br>Sobre a 'Sociedade de Segurança' (conceito de Foucault aplicado à educação) e a patologização da vida, marque a alternativa INCORRETA.",
+                options: ["Existe uma obsessão contemporânea pela prevenção, que leva à vigilância constante dos comportamentos infantis.", "A patologização ocorre quando comportamentos comuns (tristeza, agitação) são transformados rapidamente em diagnósticos médicos.", "A psicologia atua como dispositivo de segurança quando busca identificar precocemente qualquer desvio da norma para ajustá-lo.", "A sociedade de segurança eliminou os rótulos e estigmas escolares, permitindo que todas as crianças se desenvolvam livremente sem diagnósticos.", "O 'normal' e o 'patológico' são construções sociais que variam historicamente e servem para controlo social."],
+                answer: 3, // D
+                explanation: "A alternativa D é falsa. A sociedade de segurança AUMENTOU os diagnósticos e rótulos na tentativa de prever e controlar riscos precocemente."
+            },
+            {
+                question: "<strong>QUESTÃO 20</strong><br>Analise a relação entre 'Violência Simbólica' e 'Fracasso Escolar':<br>'Professores e gestores frequentemente utilizam linguagem discriminatória que reforça a ideia de inferioridade das crianças pobres.'<br>Essa prática resulta em:",
+                options: ["Aumento da autoestima do aluno, que se sente desafiado a provar o contrário.", "Internalização da culpa pela família e pelo aluno, gerando submissão ou rebeldia.", "Melhoria imediata do desempenho escolar.", "Maior integração entre a cultura popular e a cultura escolar.", "Neutralidade pedagógica, pois palavras não afetam o aprendizado."],
+                answer: 1, // B
+                explanation: "A violência simbólica (Bourdieu) faz com que o dominado aceite a visão do dominador, internalizando a ideia de que é incapaz ou inferior."
+            },
+            {
+                question: "<strong>QUESTÃO 21</strong><br>Em uma escola, a equipa diretiva solicita ao psicólogo que aplique testes de inteligência em todos os alunos do 3º ano para formar turmas 'homogéneas', separando os 'fortes' dos 'fracos'. A postura ética e crítica do psicólogo deve ser:",
+                options: ["Acatar o pedido, pois turmas homogéneas facilitam o trabalho do professor.", "Recusar o pedido, explicando que essa prática reforça a exclusão e a estigmatização, e propor um trabalho de diversificação de estratégias pedagógicas.", "Aplicar os testes, mas não divulgar os resultados para os alunos.", "Sugerir que, em vez de testes, os alunos sejam separados pela renda familiar.", "Encaminhar os alunos 'fracos' diretamente para a escola especial."],
+                answer: 1, // B
+                explanation: "Segregação por capacidade viola princípios éticos e inclusivos. O psicólogo deve combater práticas que promovam estigma e exclusão."
+            },
+            {
+                question: "<strong>QUESTÃO 22</strong><br>A atuação interdisciplinar pressupõe que:",
+                options: ["O psicólogo manda no pedagogo.", "O pedagogo manda no psicólogo.", "Cada um atua no seu gabinete sem trocar informações.", "Há uma colaboração horizontal, onde o saber de um enriquece a prática do outro, visando o desenvolvimento global do aluno.", "O médico é o chefe da equipa e decide todas as intervenções escolares."],
+                answer: 3, // D
+                explanation: "Interdisciplinaridade exige troca constante e respeito mútuo entre os saberes, sem hierarquia de poder."
+            },
+            {
+                question: "<strong>QUESTÃO 23</strong><br>Sobre a medicalização da educação, é correto afirmar:",
+                options: ["É um processo positivo que garante saúde mental a todos os alunos.", "Ocorre quando questões sociais e pedagógicas são tratadas como doenças biológicas, resultando no uso excessivo de medicamentos.", "Refere-se apenas à presença de enfermeiros na escola.", "É a única solução para o TDAH e a Dislexia.", "Foi erradicada no Brasil a partir dos anos 2000."],
+                answer: 1, // B
+                explanation: "Medicalização é a redução de problemas complexos (escola ruim, problemas sociais) a uma doença no corpo do aluno, 'resolvida' com remédio."
+            },
+            {
+                question: "<strong>QUESTÃO 24</strong><br>Associe o autor/teoria à sua contribuição principal:<br><br><div class='text-box'>1. Maria Helena Patto<br>2. César Coll<br>3. Vigotski<br>4. Piaget<br><br>( ) Desenvolvimento como processo interno com dinâmicas universais.<br>( ) Produção do Fracasso Escolar e crítica à culpabilização da pobreza.<br>( ) Unidade entre ensino e aprendizagem; psicologia dos conteúdos escolares.<br>( ) Aprendizagem mediada pela cultura e o papel do 'outro' no desenvolvimento.</div><br>A sequência correta é:",
+                options: ["4, 1, 2, 3.", "1, 2, 3, 4.", "3, 4, 1, 2.", "4, 3, 2, 1.", "2, 1, 4, 3."],
+                answer: 0, // A
+                explanation: "Piaget (4) foca no biológico/universal. Patto (1) na crítica ao fracasso. Coll (2) na psicologia da educação. Vigotski (3) na cultura e mediação."
+            },
+            {
+                question: "<strong>QUESTÃO 25</strong><br>O conceito de 'Compensação Social' na educação especial refere-se a:",
+                options: ["Pagar um benefício financeiro às famílias de pessoas com deficiência.", "Focar nas potencialidades do aluno para que ele desenvolva caminhos alternativos para superar ou conviver com suas limitações.", "Ignorar a deficiência e tratar o aluno como se ele não tivesse nenhuma necessidade especial.", "Compensar a falta de aprendizado com aprovação automática.", "Isolar o aluno para compensar o tempo perdido."],
+                answer: 1, // B
+                explanation: "Conceito de Vigotski: se um caminho biológico está impedido (ex: cegueira), a cultura oferece caminhos alternativos (ex: Braille) para compensar e permitir o desenvolvimento."
+            },
+            {
+                question: "<strong>QUESTÃO 26</strong><br>A 'Psicologização' pode ser definida como:",
+                options: ["O aumento do número de psicólogos contratados pelas escolas.", "O estudo aprofundado da mente humana.", "O reducionismo de problemas educacionais, políticos e sociais a problemas psíquicos individuais.", "A aplicação da psicologia organizacional na gestão escolar.", "O ensino de psicologia no currículo do Ensino Médio."],
+                answer: 2, // C
+                explanation: "Psicologizar é esconder as causas reais (políticas, pedagógicas) transformando tudo em problema individual do aluno ('ele tem problema')."
+            },
+            {
+                question: "<strong>QUESTÃO 27</strong><br>'A avaliação diagnóstica no contexto escolar, numa perspetiva crítica, não visa rotular, mas sim...'<br>Complete a frase corretamente:",
+                options: ["...classificar os alunos para formar turmas de elite.", "...fornecer subsídios para o replanejamento das práticas pedagógicas e compreender as necessidades do aluno.", "...emitir laudos para a reforma militar.", "...confirmar a incapacidade intelectual das classes desfavorecidas.", "...punir os professores que não atingem as metas."],
+                answer: 1, // B
+                explanation: "Avaliação deve ser formativa: servir para o professor saber onde o aluno está e como ajustar o ensino para ajudá-lo."
+            },
+            {
+                question: "<strong>QUESTÃO 28</strong><br>Sobre o uso de mediadores culturais (arte, música, teatro) na intervenção do psicólogo escolar:",
+                options: ["É perda de tempo, pois o foco deve ser Português e Matemática.", "Serve apenas para recreação no recreio.", "É uma forma potente de expressão da subjetividade e de ressignificação do espaço escolar, auxiliando no processo de humanização.", "É função exclusiva do professor de Artes, sendo proibido ao psicólogo utilizar esses recursos.", "Só deve ser usado com alunos da Educação Infantil."],
+                answer: 2, // C
+                explanation: "A arte e a cultura são ferramentas essenciais para humanizar a escola, permitir expressão e trabalhar conflitos de forma lúdica e simbólica."
+            },
+            {
+                question: "<strong>QUESTÃO 29</strong><br>Considerando a relação Família-Escola, o psicólogo deve:",
+                options: ["Culpabilizar a família 'desestruturada' pelo fracasso do aluno.", "Chamar os pais apenas para reclamar do comportamento do filho.", "Acolher a família, compreender sua realidade social e construir parcerias para apoiar o desenvolvimento do aluno.", "Ignorar a família, pois a educação é dever apenas da escola.", "Tentar 'educar' os pais, impondo os valores da classe média."],
+                answer: 2, // C
+                explanation: "A visão crítica rompe com a culpabilização da família. O objetivo é aproximar, entender a realidade e somar esforços."
+            },
+            {
+                question: "<strong>QUESTÃO 30</strong><br>Qual das alternativas abaixo resume melhor o objetivo final da atuação do Psicólogo Escolar e do Psicopedagogo na atualidade?",
+                options: ["Garantir que todos os alunos tirem nota 10.", "Promover a saúde mental, a humanização, a apropriação do conhecimento e o desenvolvimento integral de todos os sujeitos da comunidade escolar, combatendo exclusões.", "Manter a disciplina e a ordem nos corredores da escola.", "Diagnosticar o maior número possível de transtornos para justificar a contratação de mais profissionais.", "Defender os interesses da direção da escola contra os professores e alunos."],
+                answer: 1, // B
+                explanation: "O objetivo é amplo: não apenas nota ou comportamento, mas o desenvolvimento humano integral, a cidadania e o direito de aprender de todos."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let hasAnswered = false; // Controle para não deixar responder duas vezes
+
+        // Elementos do DOM
+        const questionContainer = document.getElementById('question-container');
+        const progressText = document.getElementById('progress-text');
+        const progressFill = document.getElementById('progress-fill');
+        const resultContainer = document.getElementById('result-container');
+        const finalScore = document.getElementById('final-score');
+        const resultMessage = document.getElementById('result-message');
+        
+        // Iniciar
+        function initQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            questionContainer.style.display = 'flex';
+            resultContainer.style.display = 'none';
+            showQuestion();
+            updateProgress();
+        }
+
+        // Mostrar Questão
+        function showQuestion() {
+            hasAnswered = false; // Resetar estado
+            const q = questions[currentQuestion];
+            
+            let html = `
+                <div class="question-header">
+                    <div class="question-number">${currentQuestion + 1}</div>
+                    <div class="question-type">Questão Objetiva</div>
+                </div>
+                <div class="question-text">${q.question}</div>
+                <div class="options-container">
+            `;
+
+            q.options.forEach((opt, index) => {
+                html += `
+                    <div class="option" onclick="handleOptionClick(this, ${index})">
+                        <div class="option-letter">${String.fromCharCode(65 + index)}</div>
+                        <div class="option-text">${opt}</div>
+                    </div>
+                `;
+            });
+
+            html += `</div>`; // Fechar options container
+
+            // Caixa de explicação (oculta)
+            html += `
+                <div class="explanation-box" id="explanation-box">
+                    <strong><i class="fas fa-info-circle"></i> Explicação:</strong>
+                    <span id="explanation-text">${q.explanation}</span>
+                </div>
+            `;
+
+            // Botão próximo (oculto)
+            html += `
+                <div class="buttons-container">
+                    <button class="btn btn-next" id="next-btn" onclick="nextQuestion()">
+                        ${currentQuestion < questions.length - 1 ? 'Próxima Questão' : 'Finalizar Simulado'} <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            `;
+
+            questionContainer.innerHTML = html;
+        }
+
+        // Lógica ao clicar na resposta
+        function handleOptionClick(element, selectedIndex) {
+            if (hasAnswered) return; // Impede duplo clique
+            hasAnswered = true;
+
+            const q = questions[currentQuestion];
+            const allOptions = document.querySelectorAll('.option');
+            const explanationBox = document.getElementById('explanation-box');
+            const nextBtn = document.getElementById('next-btn');
+
+            // Verifica se acertou
+            if (selectedIndex === q.answer) {
+                element.classList.add('correct');
+                score++;
+                explanationBox.style.borderLeftColor = 'var(--correct)';
+            } else {
+                element.classList.add('incorrect');
+                explanationBox.style.borderLeftColor = 'var(--incorrect)';
+                // Mostra a correta
+                allOptions[q.answer].classList.add('correct');
+            }
+
+            // Desabilita todas as opções
+            allOptions.forEach(opt => opt.classList.add('disabled'));
+
+            // Mostra explicação e botão
+            explanationBox.style.display = 'block';
+            nextBtn.style.display = 'inline-flex';
+            
+            updateProgress();
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion();
+                updateProgress();
+            } else {
+                showResults();
+            }
+        }
+
+        function updateProgress() {
+            // Se já respondeu a atual, conta como progresso
+            const answeredCount = hasAnswered ? currentQuestion + 1 : currentQuestion;
+            const progress = (answeredCount / questions.length) * 100;
+            progressText.textContent = `${Math.round(progress)}%`;
+            progressFill.style.width = `${progress}%`;
+        }
+
+        function showResults() {
+            questionContainer.style.display = 'none';
+            resultContainer.style.display = 'block';
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            finalScore.textContent = `${percentage}%`;
+
+            if (percentage >= 80) {
+                resultMessage.textContent = "Excelente! Você domina a Psicologia Escolar Crítica e Inclusiva.";
+            } else if (percentage >= 60) {
+                resultMessage.textContent = "Bom trabalho! Você tem uma boa base, mas revise os autores (Patto, Coll, Vigotski).";
+            } else {
+                resultMessage.textContent = "Continue estudando! Foque na diferença entre o modelo médico e o modelo crítico.";
+            }
+        }
+
+        // Inicia o quiz ao carregar
+        initQuiz();
+    </script>
+</body>
+</html>
